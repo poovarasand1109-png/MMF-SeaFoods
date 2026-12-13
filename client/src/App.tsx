@@ -11,12 +11,17 @@ const categories = ['All', 'Sea Fish', 'Freshwater Fish', 'Prawns & Shellfish', 
 const money = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 const priceLabel = (p: Product) => `${money(p.price)}${p.priceType === 'per-kg' ? ' / kg' : ' / item'}`;
 
+const API_BASE_URL = 'https://mmf-seafoods-2.onrender.com';
+
 async function api<T>(url: string, token = '', options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (token) headers.set('Authorization', `Bearer ${token}`);
   if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
-  const response = await fetch(url, { ...options, headers });
+
+  const fullUrl = `${API_BASE_URL}${url}`;
+  const response = await fetch(fullUrl, { ...options, headers });
   const data = await response.json().catch(() => ({}));
+
   if (!response.ok) throw new Error(data.message || 'Request failed.');
   return data as T;
 }
