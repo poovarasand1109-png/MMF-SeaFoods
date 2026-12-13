@@ -37,7 +37,7 @@ export default function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [currentOrder, setCurrentOrder] = useState<Order | null>(() => { try { const saved = localStorage.getItem('tjm-current-order'); return saved ? JSON.parse(saved) as Order : null; } catch { return null; } });
-  const [paymentRef, setPaymentRef] = useState('');
+  
   const [isEditingOrderDetails, setIsEditingOrderDetails] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -138,7 +138,7 @@ export default function App() {
         setCurrentOrder(updated); setIsEditingOrderDetails(false); setTab('cart'); flash('Customer details updated. Your existing order number is unchanged.');
       } else {
         const order = await api<Order>('/api/orders', '', { method: 'POST', body: JSON.stringify({ customerName, phone, notes, items: cartItems.map(p => ({ productId: p._id, quantity: cart[p._id] })) }) });
-        setCurrentOrder(order); setPaymentRef(''); setCart({}); setTab('cart'); flash('Order placed. Complete the payment step below.');
+       setCurrentOrder(order); setCart({}); setTab('cart'); flash('Order placed. Complete the payment step below.');
       }
     } catch (e) { setError((e as Error).message); } finally { setLoading(false); }
   }
@@ -147,11 +147,7 @@ export default function App() {
     setCustomerName(currentOrder.customerName); setPhone(currentOrder.phone); setNotes(currentOrder.notes || '');
     setIsEditingOrderDetails(true); setTab('cart'); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  async function submitPaymentReference(e: FormEvent) {
-    e.preventDefault(); if (!currentOrder) return;
-    try { const updated = await api<Order>(`/api/orders/${currentOrder._id}/payment-reference`, token, { method: 'PATCH', body: JSON.stringify({ reference: paymentRef }) }); setCurrentOrder(updated); flash('Payment reference submitted for admin verification.'); }
-    catch (e) { setError((e as Error).message); }
-  }
+ 
   async function updateOrder(order: Order, patch: { status?: string; paymentStatus?: string }) {
     try { await api(`/api/orders/${order._id}/admin`, token, { method: 'PATCH', body: JSON.stringify(patch) }); await loadAdminData(token); flash('Order updated.'); }
     catch (e) { setError((e as Error).message); }
