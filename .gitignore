@@ -1,8 +1,31 @@
-node_modules
-client/node_modules
-server/node_modules
-client/dist
-server/dist
+
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Build outputs
+client/dist/
+server/dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 server/.env
+
+# Uploaded files
 server/uploads/*
 !server/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
